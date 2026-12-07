@@ -4,7 +4,9 @@ A Gno.land maintainer can link a release to a Git commit and a digest of deploye
 
 ## Check the deployment
 
-Open the [Onyx realm](https://onyx.testnets.gno.land/r/g1mmrkm3vyuc7j8s7nnd70t0pntdqd3dlpzqc3qq/deploy_receipt). To independently compare source, clone this repository and run the command below from its root with Node.js 22 or later. The RPC calls are read-only.
+Open the [browser verifier](https://cncpyro.github.io/deploy-receipt/). **Published snapshot** compares the exact Git commit with two files served by Onyx. **Before deployment** shows where the earlier manifest differs. Both checks read the live testnet and link to the original receipts. You can also compare another public GitHub commit with an Onyx package.
+
+To reproduce the comparison from a terminal, clone this repository and run the command below from its root with Node.js 22 or later. The RPC calls are read-only.
 
 ```sh
 node --use-system-ca tools/source-check.mjs compare gno.land/r/g1mmrkm3vyuc7j8s7nnd70t0pntdqd3dlpzqc3qq/deploy_receipt ./realm
@@ -21,8 +23,8 @@ A match returns exit code 0. A difference returns 1 and lists changed or missing
 
 The comparison covers deployable `.gno` files and the module manifest in the package directory. Test fixtures and project documentation are outside the digest. Each file is hashed byte-for-byte. The final SHA-256 commits to the sorted file names and file hashes, so file additions, deletions, and edits change it. Git checkout uses LF for Gno and TOML files.
 
-Onyx adds an [addpkg] section to the deployed manifest. This repository preserves the canonical manifest returned by Onyx so the verifier can compare every byte. The parent commit contains the exact pre-deployment manifest and demonstrates a real, file-level mismatch.\
-\
+Onyx adds an `[addpkg]` section to the deployed manifest. This repository preserves the canonical manifest returned by Onyx so the verifier can compare every byte. Commit `733db20` contains the exact pre-deployment manifest and demonstrates a real, file-level mismatch.
+
 An on-chain review records the digest reported by the designated wallet. Re-run the comparison against the public RPC to independently check that observation.
 
 ## Live evidence

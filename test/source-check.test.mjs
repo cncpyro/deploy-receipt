@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compareManifests, makeManifest, remoteManifest } from '../tools/source-check.mjs';
+import { browserManifest } from '../web/github.js';
 
 const path = 'gno.land/r/example/widget';
 const tab = (...items) => new Map(items.map(([name, bytes]) => [name, Buffer.from(bytes)]));
@@ -34,6 +35,11 @@ test('source names and each byte are bound to the digest', () => {
   const original = makeManifest(tab(mod, code));
   assert.notEqual(original.digest, makeManifest(tab(mod, ['other.gno', code[1]])).digest);
   assert.notEqual(original.digest, makeManifest(tab(mod, [code[0], code[1] + '\n'])).digest);
+});
+
+test('the browser and CLI hash the same byte sequence', async () => {
+  const source = tab(mod, [code[0], code[1] + '// 雪\r\n']);
+  assert.deepEqual(await browserManifest(source), makeManifest(source));
 });
 
 test('compares Onyx source and ignores chain-listed test fixtures', async () => {

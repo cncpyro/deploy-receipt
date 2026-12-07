@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Verify that a Gno.land deployment matches a public Git commit, down to every source byte.">
+  <meta name="color-scheme" content="dark">
+  <title>Deploy Receipt — Verify Gno.land releases</title>
+  <link rel="stylesheet" href="./web/styles.css">
+  <link rel="icon" href="data:,">
+  <script type="module" src="./web/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="frame top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Deploy Receipt</div>
+      <nav aria-label="Project">
+        <span class="network"><i aria-hidden="true"></i>Onyx testnet</span>
+        <a href="https://github.com/cncpyro/deploy-receipt">Source code <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="intro" aria-labelledby="main-title">
+      <h1 id="main-title">Does the deployment<br class="wide-break"> match Git?</h1>
+      <p>Compare a Gno.land release with the source served by Onyx. Find the exact file that changed before you sign a review.</p>
+    </section>
+
+    <div class="workspace">
+      <aside class="controls" aria-label="Choose source">
+        <h2>Try a live receipt</h2>
+        <div class="samples">
+          <button class="sample" type="button" data-sample="canonical" aria-pressed="true">
+            <span>Published snapshot</span><code>d7894d7</code>
+          </button>
+          <button class="sample" type="button" data-sample="before" aria-pressed="false">
+            <span>Before deployment</span><code>733db20</code>
+          </button>
+        </div>
+
+        <details>
+          <summary>Compare another release</summary>
+          <form id="custom">
+            <label>Public GitHub repository<input name="repo" required placeholder="owner/repository" maxlength="160" spellcheck="false"></label>
+            <label>Git commit<input name="commit" required placeholder="Full 40-character SHA" pattern="[A-Fa-f0-9]{40}" maxlength="40" spellcheck="false"></label>
+            <label>Source folder<input name="folder" placeholder="Repository root if blank" maxlength="256" spellcheck="false"></label>
+            <label>Onyx package path<input name="package" required placeholder="gno.land/r/author/package" maxlength="256" spellcheck="false"></label>
+            <button type="submit" class="submit">Compare source</button>
+          </form>
+        </details>
+      </aside>
+
+      <section class="verification" aria-label="Verification result">
+        <div class="result-header">
+          <div class="state" id="state" data-state="loading" role="status" aria-live="polite">
+            <h2 id="state-title">Checking the published snapshot</h2>
+            <p id="state-detail">Reading the Git commit and deployed package.</p>
+          </div>
+          <button id="retry" type="button" hidden>Retry</button>
+        </div>
+        <noscript><p class="fallback">Enable JavaScript to verify here, or use the CLI from the README.</p></noscript>
+
+        <div id="result" hidden>
+          <div class="proof-links">
+            <a id="source-link">Open Git commit <span aria-hidden="true">↗</span></a>
+            <a id="receipt-link">Open Onyx receipt <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <div class="hashes">
+            <div><span>Git SHA-256</span><code id="git-digest"></code></div>
+            <div><span>Onyx SHA-256</span><code id="onyx-digest"></code></div>
+          </div>
+
+          <div id="diff" class="difference" hidden>
+            <h3 id="diff-name">Changed source</h3>
+            <div class="diff-grid">
+              <div><span class="diff-label">Git snapshot</span><pre id="git-lines" tabindex="0" aria-label="Git source excerpt"></pre></div>
+              <div><span class="diff-label">Onyx source</span><pre id="onyx-lines" tabindex="0" aria-label="Onyx source excerpt"></pre></div>
+            </div>
+          </div>
+
+          <div class="files">
+            <h3>Compared source files</h3>
+            <table>
+              <thead><tr><th scope="col">File</th><th scope="col">Result</th></tr></thead>
+              <tbody id="file-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer><span>Read-only verification via public GitHub and Onyx endpoints.</span><a href="https://github.com/cncpyro/deploy-receipt#record-a-release">Record a release or signed review <span aria-hidden="true">↗</span></a></footer>
+  </main>
+</body>
+</html>
