@@ -21,6 +21,8 @@ A match returns exit code 0. A difference returns 1 and lists changed or missing
 
 The comparison covers deployable `.gno` files and the module manifest in the package directory. Test fixtures and project documentation are outside the digest. Each file is hashed byte-for-byte. The final SHA-256 commits to the sorted file names and file hashes, so file additions, deletions, and edits change it. Git checkout uses LF for Gno and TOML files.
 
+Onyx adds an [addpkg] section to the deployed manifest. This repository preserves the canonical manifest returned by Onyx so the verifier can compare every byte. The parent commit contains the exact pre-deployment manifest and demonstrates a real, file-level mismatch.\
+\
 An on-chain review records the digest reported by the designated wallet. Re-run the comparison against the public RPC to independently check that observation.
 
 ## Run the tests
