@@ -25,12 +25,20 @@ Onyx adds an [addpkg] section to the deployed manifest. This repository preserve
 \
 An on-chain review records the digest reported by the designated wallet. Re-run the comparison against the public RPC to independently check that observation.
 
+## Live evidence
+
+- [Canonical release, receipt 1](https://onyx.testnets.gno.land/r/g1mmrkm3vyuc7j8s7nnd70t0pntdqd3dlpzqc3qq/deploy_receipt:receipt/1). Commit d7894d7378ad288c420d81b3a32e1ff28f1cd48a matches the deployed package.
+- [Pre-deployment manifest, receipt 2](https://onyx.testnets.gno.land/r/g1mmrkm3vyuc7j8s7nnd70t0pntdqd3dlpzqc3qq/deploy_receipt:receipt/2). Commit 733db20230ab8e7269f53ad0ce51fa3d1eb3ebcb differs in gnomod.toml.
+
+Both receipts were published on Onyx. The designated reviewer signatures are pending. The Gno tests exercise the match and mismatch transitions with separate publisher and reviewer identities.
+
 ## Run the tests
 
 ```sh
 node --test test/source-check.test.mjs
-gno test -root-dir /path/to/gnolang-gno ./realm
-gno lint -root-dir /path/to/gnolang-gno ./realm
+cd realm
+gno test -root-dir /path/to/gnolang-gno .
+gno lint -root-dir /path/to/gnolang-gno .
 ```
 
 The realm was developed with Gno v1.8.1. See the [Gno install guide](https://docs.gno.land/builders/install/) for its toolchain and the [Onyx network configuration](https://docs.gno.land/resources/gnoland-networks/) for the live testnet.
