@@ -1,0 +1,6 @@
+/.tools/
+/.work/
+/dist/
+/private/
+*.local.json
+.env
