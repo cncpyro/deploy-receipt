@@ -4,7 +4,7 @@ A Gno.land maintainer can link a release to a Git commit and a digest of deploye
 
 ## Check the deployment
 
-Open the [browser verifier](https://cncpyro.github.io/deploy-receipt/). **Published snapshot** compares the exact Git commit with two files served by Onyx. **Before deployment** shows where the earlier manifest differs. Both checks read the live testnet and link to the original receipts. You can also compare another public GitHub commit with an Onyx package.
+Open the [browser verifier](https://cncpyro.github.io/deploy-receipt/). **Published snapshot** compares the exact Git commit with two files served by Onyx. **Before deployment** shows where the earlier manifest differs. Both examples read the current reviewer status from Onyx and link to the on-chain receipt. To compare another release, select Onyx or Gno.land mainnet and enter the public GitHub commit and package path.
 
 To reproduce the comparison from a terminal, clone this repository and run the command below from its root with Node.js 22 or later. The RPC calls are read-only.
 
@@ -12,7 +12,7 @@ To reproduce the comparison from a terminal, clone this repository and run the c
 node --use-system-ca tools/source-check.mjs compare gno.land/r/g1mmrkm3vyuc7j8s7nnd70t0pntdqd3dlpzqc3qq/deploy_receipt ./realm
 ```
 
-A match returns exit code 0. A difference returns 1 and lists changed or missing files. An RPC or input error returns 2. The command checks that the endpoint identifies itself as a synchronized Onyx node.
+A match returns exit code 0. A difference returns 1 and lists changed or missing files. An RPC or input error returns 2. The command checks that the endpoint is synchronized and serves the selected chain. For a mainnet package add `--network mainnet` after the directory.
 
 ## Record a release
 

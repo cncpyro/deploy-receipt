@@ -1,4 +1,4 @@
-import { compareManifests, readOnyxPackage } from './core.js';
+import { compareManifests, readPackage, readReceiptStatus } from './core.js';
 import { browserManifest, readGitHubPackage } from './github.js';
 
 const realm = 'gno.land/r/g1mmrkm3vyuc7j8s7nnd70t0pntdqd3dlpzqc3qq/deploy_receipt';
@@ -75,7 +75,7 @@ function renderFiles(local, published, differences) {
     file.textContent = name;
     const status = document.createElement('td');
     status.textContent = {
-      'on-chain only': 'Onyx only',
+      'on-chain only': 'On-chain only',
       'local only': 'Git only',
       'different bytes': 'Different bytes',
     }[changes.get(name)] ?? 'Identical';
@@ -104,6 +104,7 @@ async function verify(input, selected) {
   }
   result.hidden = true;
   retry.hidden = true;
+  byId('active-network').textContent = input.network === 'mainnet' ? 'Gno.land mainnet' : 'Onyx testnet';
   showState('loading', 'Checking the ' + input.label, 'Reading the Git commit and deployed package.');
 
   const read = (url, options) => fetch(url, {
@@ -111,19 +112,20 @@ async function verify(input, selected) {
     signal: AbortSignal.any([controller.signal, options.signal]),
   });
   try {
-    const [git, onyx] = await Promise.all([
+    const [git, deployed, reviewStatus] = await Promise.all([
       readGitHubPackage(input.repo, input.commit, input.folder, read),
-      readOnyxPackage(input.package, read),
+      readPackage(input.package, read, input.network),
+      input.receipt ? readReceiptStatus(input.package, input.receipt, read).catch(() => 'unavailable') : null,
     ]);
-    const [local, published] = await Promise.all([browserManifest(git), browserManifest(onyx.files)]);
+    const [local, published] = await Promise.all([browserManifest(git), browserManifest(deployed.files)]);
     if (controller.signal.aborted) return;
-    const comparison = compareManifests(local, { ...published, network: onyx.network, package: onyx.package });
+    const comparison = compareManifests(local, { ...published, network: deployed.network, package: deployed.package });
     const count = comparison.differences.length;
     showState(
       comparison.result,
       count ? 'Source differs' : 'Source matches',
       count
-        ? count + (count === 1 ? ' file differs' : ' files differ') + ' between Git and Onyx.'
+        ? count + (count === 1 ? ' file differs' : ' files differ') + ' between Git and ' + deployed.label + '.'
         : 'All ' + local.files.length + ' source files are byte-for-byte identical.',
     );
 
@@ -131,9 +133,18 @@ async function verify(input, selected) {
     const receipt = byId('receipt-link');
     receipt.hidden = !input.receipt;
     if (input.receipt) receipt.href = receiptURL + input.receipt;
+    const review = byId('review');
+    review.hidden = !reviewStatus;
+    review.dataset.status = reviewStatus ?? '';
+    review.textContent = {
+      match: 'Signed on Onyx. The reviewer recorded a match.',
+      mismatch: 'Signed on Onyx. The reviewer recorded a mismatch.',
+      pending: 'This Onyx receipt is awaiting a reviewer signature.',
+      unavailable: 'The reviewer status could not be read from Onyx.',
+    }[reviewStatus] ?? '';
     byId('git-digest').textContent = comparison.localDigest;
     byId('onyx-digest').textContent = comparison.onChainDigest;
-    renderFiles(git, onyx.files, comparison.differences);
+    renderFiles(git, deployed.files, comparison.differences);
     result.hidden = false;
   } catch (error) {
     if (controller.signal.aborted) return;
@@ -155,6 +166,7 @@ byId('custom').addEventListener('submit', event => {
   const form = new FormData(event.currentTarget);
   verify({
     label: 'selected release',
+    network: form.get('network'),
     repo: form.get('repo').trim(),
     commit: form.get('commit').trim(),
     folder: form.get('folder').trim(),

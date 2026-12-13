@@ -15,7 +15,7 @@
     <div class="frame top-inner">
       <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Deploy Receipt</div>
       <nav aria-label="Project">
-        <span class="network"><i aria-hidden="true"></i>Onyx testnet</span>
+        <span class="network"><i aria-hidden="true"></i><span id="active-network">Onyx testnet</span></span>
         <a href="https://github.com/cncpyro/deploy-receipt">Source code <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -24,7 +24,7 @@
   <main class="frame">
     <section class="intro" aria-labelledby="main-title">
       <h1 id="main-title">Does the deployment<br class="wide-break"> match Git?</h1>
-      <p>Compare a Gno.land release with the source served by Onyx. Find the exact file that changed before you sign a review.</p>
+      <p>Compare a Gno.land release with its deployed source. Find the exact file that changed and check the signed review on Onyx.</p>
     </section>
 
     <div class="workspace">
@@ -42,10 +42,11 @@
         <details>
           <summary>Compare another release</summary>
           <form id="custom">
+            <label>Network<select name="network"><option value="onyx">Onyx testnet</option><option value="mainnet">Gno.land mainnet</option></select></label>
             <label>Public GitHub repository<input name="repo" required placeholder="owner/repository" maxlength="160" spellcheck="false"></label>
             <label>Git commit<input name="commit" required placeholder="Full 40-character SHA" pattern="[A-Fa-f0-9]{40}" maxlength="40" spellcheck="false"></label>
             <label>Source folder<input name="folder" placeholder="Repository root if blank" maxlength="256" spellcheck="false"></label>
-            <label>Onyx package path<input name="package" required placeholder="gno.land/r/author/package" maxlength="256" spellcheck="false"></label>
+            <label>Gno package path<input name="package" required placeholder="gno.land/r/author/package" maxlength="256" spellcheck="false"></label>
             <button type="submit" class="submit">Compare source</button>
           </form>
         </details>
@@ -66,17 +67,18 @@
             <a id="source-link">Open Git commit <span aria-hidden="true">↗</span></a>
             <a id="receipt-link">Open Onyx receipt <span aria-hidden="true">↗</span></a>
           </div>
+          <p class="review" id="review" hidden></p>
 
           <div class="hashes">
             <div><span>Git SHA-256</span><code id="git-digest"></code></div>
-            <div><span>Onyx SHA-256</span><code id="onyx-digest"></code></div>
+            <div><span>On-chain SHA-256</span><code id="onyx-digest"></code></div>
           </div>
 
           <div id="diff" class="difference" hidden>
             <h3 id="diff-name">Changed source</h3>
             <div class="diff-grid">
               <div><span class="diff-label">Git snapshot</span><pre id="git-lines" tabindex="0" aria-label="Git source excerpt"></pre></div>
-              <div><span class="diff-label">Onyx source</span><pre id="onyx-lines" tabindex="0" aria-label="Onyx source excerpt"></pre></div>
+              <div><span class="diff-label">On-chain source</span><pre id="onyx-lines" tabindex="0" aria-label="On-chain source excerpt"></pre></div>
             </div>
           </div>
 
@@ -91,7 +93,7 @@
       </section>
     </div>
 
-    <footer><span>Read-only verification via public GitHub and Onyx endpoints.</span><a href="https://github.com/cncpyro/deploy-receipt#record-a-release">Record a release or signed review <span aria-hidden="true">↗</span></a></footer>
+    <footer><span>Read-only verification through GitHub and the public Gno.land RPC.</span><a href="https://github.com/cncpyro/deploy-receipt#record-a-release">Record a release or signed review <span aria-hidden="true">↗</span></a></footer>
   </main>
 </body>
 </html>

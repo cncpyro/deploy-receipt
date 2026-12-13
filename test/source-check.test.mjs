@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compareManifests, makeManifest, remoteManifest } from '../tools/source-check.mjs';
+import { readReceiptStatus } from '../web/core.js';
 import { browserManifest } from '../web/github.js';
 
 const path = 'gno.land/r/example/widget';
@@ -62,4 +63,40 @@ test('identifies changed, missing and extra published source files', async () =>
 
 test('a different network cannot supply a successful comparison', async () => {
   await assert.rejects(remoteManifest(path, fakeRPC(tab(mod, code), 'gnoland-1')), /synchronized Onyx/);
+});
+
+test('reads a mainnet package from the mainnet endpoint and checks its chain ID', async () => {
+  const mainnet = fakeRPC(tab(mod, code), 'gnoland-1');
+  const live = await remoteManifest(path, url => {
+    assert.equal(url.hostname, 'rpc.gno.land');
+    return mainnet(url);
+  }, 'mainnet');
+  assert.equal(live.network, 'gnoland-1');
+  assert.equal(live.digest, makeManifest(tab(mod, code)).digest);
+  await assert.rejects(remoteManifest(path, fakeRPC(tab(mod, code)), 'mainnet'), /synchronized Gno.land mainnet/);
+});
+
+test('reads a signed receipt status from Onyx and rejects unexpected values', async () => {
+  const reply = value => url => {
+    assert.ok(['rpc.onyx.testnets.gno.land','rpc.latest.testnets.gno.land'].includes(url.hostname));
+    if (url.pathname === '/status') return fakeRPC(tab())(url);
+    assert.equal(url.searchParams.get('path'), '"vm/qeval"');
+    assert.equal(Buffer.from(url.searchParams.get('data').slice(2), 'hex').toString(), path + '.Status(2)');
+    return Response.json({ result: { response: { ResponseBase: { Data: Buffer.from(value).toString('base64') } } } });
+  };
+  assert.equal(await readReceiptStatus(path, 2, reply('("mismatch" string)')), 'mismatch');
+  await assert.rejects(readReceiptStatus(path, 2, reply('("unknown" string)')), /unrecognized receipt status/);
+});
+
+test('uses the public Onyx mirror if the primary RPC times out', async () => {
+  const serving = fakeRPC(tab(mod, code));
+  const recorded = [];
+  const live = await remoteManifest(path, url => {
+    recorded.push(url.hostname);
+    if (url.hostname === 'rpc.onyx.testnets.gno.land') throw new DOMException('Timeout', 'TimeoutError');
+    return serving(url);
+  });
+  assert.equal(recorded[0], 'rpc.onyx.testnets.gno.land');
+  assert.equal(recorded[1], 'rpc.latest.testnets.gno.land');
+  assert.equal(live.network, 'onyx-1');
 });
